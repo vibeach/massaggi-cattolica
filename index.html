@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Massaggi vicino Cattolica</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  html,body{margin:0;padding:0;height:100%;font-family:-apple-system,"Inter",system-ui,sans-serif;background:#0e1414;color:#e8e8e6}
+  #map{position:fixed;inset:0;height:100vh}
+  .pop{min-width:220px;font-size:13px;line-height:1.35}
+  .pop b{font-size:14px}
+  .pop .r{color:#e8dcc0;font-weight:600}
+  .pop .p{color:#8ab098;margin-top:2px}
+  .pop .a{color:#94a3b8;font-size:11px;margin-top:2px}
+  .pop a{display:inline-block;margin-top:6px;padding:5px 10px;background:#1f2937;color:#60a5fa;
+         text-decoration:none;border-radius:5px;font-size:12px}
+  .num{background:#e8dcc0;color:#0e1414;border-radius:50%;width:26px;height:26px;
+       display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;
+       box-shadow:0 2px 6px rgba(0,0,0,.4)}
+  .num.sport{background:#8ab098;color:#0e1414}
+  .num.physio{background:#94a3b8;color:#0e1414}
+  #legend{position:fixed;top:12px;right:12px;z-index:1000;background:rgba(14,20,20,.92);
+          padding:10px 12px;border-radius:8px;font-size:11px;line-height:1.6;pointer-events:none}
+  #legend div{display:flex;align-items:center;gap:6px}
+  #legend span{width:14px;height:14px;border-radius:50%;display:inline-block}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="legend">
+  <div><span style="background:#e8dcc0"></span> Wellness (recensioni Treatwell)</div>
+  <div><span style="background:#8ab098"></span> Sport / decontratturante</div>
+  <div><span style="background:#94a3b8"></span> Fisioterapia (chiamare)</div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const places = [
+  {n:1, name:"L'Aura Centro Massaggi ed Estetica Olistica", city:"Cattolica", lat:43.9632, lon:12.7408, rating:"5.0★ (7 rec)", price:"€65 decontratturante 60m", cls:"sport", tier:"🥇 top Cattolica"},
+  {n:2, name:"Nailosophy", city:"Cattolica", lat:43.9612, lon:12.7420, rating:"4.9★ (199 rec)", price:"€50/60m", cls:"", tier:"🥈 Cattolica"},
+  {n:3, name:"Beauty Lab", city:"Cattolica", lat:43.9648, lon:12.7395, rating:"4.9★ (81 rec)", price:"€35+", cls:"", tier:"Cattolica"},
+  {n:4, name:"EsteticaMente", city:"Riccione (V.le S. Martino 52/C)", lat:43.9955, lon:12.6688, rating:"4.9★ (206 rec)", price:"€39–65", cls:"", tier:"💎 Riccione top-vol"},
+  {n:5, name:"Il Tirabaci", city:"Riccione (V.le Emilia 57)", lat:44.0084, lon:12.6414, rating:"4.9★ (191 rec)", price:"—", cls:"", tier:"Riccione"},
+  {n:6, name:"Centro Massoterapico Estetico Vale", city:"Rimini", lat:44.0602, lon:12.5735, rating:"—", price:"€90/60m myofascial + connective tissue", cls:"sport", tier:"🎯 vero sport-massage"},
+  {n:7, name:"Oro Bianco Spa", city:"Rimini", lat:44.0665, lon:12.5688, rating:"4.9★ (8 rec)", price:"€70/50m decontratturante", cls:"sport", tier:"Rimini decontratt"},
+  {n:8, name:"Studio Estetico Shakti", city:"Rimini", lat:44.0620, lon:12.5760, rating:"4.9★ (71 rec)", price:"€35/30m decontratturante", cls:"sport", tier:"Rimini short"},
+  {n:9, name:"Therapeutika (fisio)", city:"Gabicce Mare area", lat:43.9968, lon:12.7492, rating:"physio", price:"chiama, chiedi sport", cls:"physio", tier:"🩺 fisio più vicina"},
+  {n:10, name:"My Kine (fisio)", city:"Cattolica area", lat:43.9856, lon:12.7810, rating:"physio", price:"chiama, chiedi sport", cls:"physio", tier:"🩺 fisio"},
+  {n:11, name:"Fisioterapia Boschetto", city:"verso Riccione", lat:44.0080, lon:12.6580, rating:"physio", price:"chiama, chiedi sport", cls:"physio", tier:"🩺 fisio"},
+];
+
+const map = L.map('map', {zoomControl:true}).setView([43.995, 12.685], 11);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+  attribution:'&copy; OSM · CARTO',
+  subdomains:'abcd', maxZoom:19
+}).addTo(map);
+
+const bounds = L.latLngBounds();
+places.forEach(p => {
+  const cls = p.cls ? `num ${p.cls}` : 'num';
+  const icon = L.divIcon({html:`<div class="${cls}">${p.n}</div>`, className:'', iconSize:[26,26], iconAnchor:[13,13]});
+  const gmap = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(p.name + " " + p.city.split(" ")[0]);
+  const html = `<div class="pop">
+    <b>${p.n}. ${p.name}</b>
+    <div class="a">${p.city} · ${p.tier}</div>
+    <div class="r">${p.rating}</div>
+    <div class="p">${p.price}</div>
+    <a href="${gmap}" target="_blank">Apri in Google Maps ↗</a>
+  </div>`;
+  L.marker([p.lat, p.lon], {icon}).addTo(map).bindPopup(html);
+  bounds.extend([p.lat, p.lon]);
+});
+map.fitBounds(bounds, {padding:[40,40]});
+
+// Add reference marker for the villa
+const villa = L.marker([43.9682, 12.7593], {
+  icon: L.divIcon({html:'<div style="background:#f59e0b;color:#0e1414;font-size:16px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.5)">🏠</div>', className:'', iconSize:[32,32], iconAnchor:[16,16]})
+}).addTo(map).bindPopup('<div class="pop"><b>Villa Suerte / Gabicce Monte</b></div>');
+</script>
+</body>
+</html>
